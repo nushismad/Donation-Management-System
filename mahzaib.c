@@ -44,3 +44,50 @@ void searchFamily(struct Family families[], int familyCount)
         printf("No matching family found.\n");
     }
 }
+/* showReport: summary of donations, aid given and families waiting */
+void showReport(struct Family families[], int familyCount,
+                struct Donor donations[], int donationCount, struct Stock stock[])
+{
+    int i;                                       /* loop counter */
+    int helped = 0, waiting = 0;                 /* families helped / still waiting */
+    int itemTotal[NUM_ITEMS] = {0, 0, 0};        /* total donated for each item */
+    float moneyTotal = 0;                        /* total money donated */
+
+    for (i = 0; i < donationCount; i++) {        /* add up donations */
+        if (donations[i].item >= 0) {            /* item donation */
+            itemTotal[donations[i].item] = itemTotal[donations[i].item] + donations[i].quantity;
+        } else {                                 /* money donation */
+            moneyTotal = moneyTotal + donations[i].amount;
+        }
+    }
+    for (i = 0; i < familyCount; i++) {          /* count helped and waiting */
+        if (families[i].aidReceived == 1) {
+            helped++;
+        } else {
+            waiting++;
+        }
+    }
+
+    printf("\n========== SUMMARY REPORT ==========\n");
+    printf("Total donations recorded : %d\n", donationCount);
+    for (i = 0; i < NUM_ITEMS; i++) {
+        printf("Total %s donated : %d\n", stock[i].name, itemTotal[i]);
+    }
+    printf("Total money donated      : Rs %.2f\n", moneyTotal);
+    printf("Families registered      : %d\n", familyCount);
+    printf("Families given aid       : %d\n", helped);
+    printf("Families still waiting   : %d\n", waiting);
+    printf("Items running low        : %d\n", countLowStock(stock));
+
+    showStock(stock);                            /* current stock (disha.c) */
+
+    if (waiting > 0) {                           /* list the waiting families */
+        printf("\nFamilies still waiting for aid:");
+        printHeader();
+        for (i = 0; i < familyCount; i++) {
+            if (families[i].aidReceived == 0) {
+                printFamily(&families[i]);
+            }
+        }
+    }
+}
