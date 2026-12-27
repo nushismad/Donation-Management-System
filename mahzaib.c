@@ -39,29 +39,11 @@ void showReport(struct Family families[], int familyCount,
         }
     }
 
-    printf("\n========== SUMMARY REPORT ==========\n");
-    printf("Total donations recorded : %d\n", donationCount);
-    for (i = 0; i < NUM_ITEMS; i++) {
-        printf("Total %s donated : %d\n", stock[i].name, itemTotal[i]);
-    }
-    printf("Total money donated      : Rs %.2f\n", moneyTotal);
-    printf("Families registered      : %d\n", familyCount);
-    printf("Families given aid       : %d\n", aidGiven);
-    printf("Families still waiting   : %d\n", aidPending);
-    printf("Items running low        : %d\n", countLowStock(stock));
-
-    showStock(stock);                            /* current stock (disha.c) */
-
-    if (waiting > 0) {                           /* list the waiting families */
-        printf("\nFamilies still waiting for aid:");
-        printHeader();
-        for (i = 0; i < familyCount; i++) {
-            if (families[i].aidReceived == 0) {
-                printFamily(&families[i]);
-            }
-        }
-    }
-}
+      printf("\n========== SUMMARY REPORT ==========\n");
+    printf("Total Registered Families: %d\n", registered);
+    printf("Families Received Aid: %d\n", aidGiven);
+    printf("Families Waiting for Aid: %d\n", aidPending);
+    
 /* saveData: writes everything to the file */
 void saveData(struct Family families[], int familyCount,
               struct Donor donations[], int donationCount, struct Stock stock[])
