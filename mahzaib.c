@@ -43,62 +43,80 @@ void showReport(struct Family families[], int familyCount,
     printf("Total Registered Families: %d\n", registered);
     printf("Families Received Aid: %d\n", aidGiven);
     printf("Families Waiting for Aid: %d\n", aidPending);
-    
-/* saveData: writes everything to the file */
-void saveData(struct Family families[], int familyCount,
-              struct Donor donations[], int donationCount, struct Stock stock[])
-{
-    FILE *fp;                                    /* file pointer */
-    int i;                                       /* loop counter */
 
-    fp = fopen(DATA_FILE, "w");                  /* open file for writing */
-    if (fp == NULL) {                            /* could not open */
-        printf("Error: could not save data.\n");
+  printf("\n========== CURRENT STOCK ==========\n");
+
+    for (i = 0; i < NUM_ITEMS; i++) {
+        printf("%s: %d\n", stock[i].itemName, stock[i].quantity);
+    }
+}
+
+void saveData(struct Family families[], int familyCount,
+              struct Stock stock[])
+{
+    FILE *fp;
+    int i;
+
+    fp = fopen(DATA_FILE, "w");
+
+    if (fp == NULL) {
+        printf("Error saving data.\n");
         return;
     }
-    fprintf(fp, "%d\n", familyCount);            /* number of families */
-    for (i = 0; i < familyCount; i++) {          /* write each family */
-        fprintf(fp, "%d %s %d %s %d %d\n", families[i].id, families[i].name,
-                families[i].size, families[i].area, families[i].urgency,
+
+    fprintf(fp, "%d\n", familyCount);
+
+    for (i = 0; i < familyCount; i++) {
+        fprintf(fp, "%d %s %s %d %d\n",
+                families[i].id,
+                families[i].name,
+                families[i].address,
+                families[i].familySize,
                 families[i].aidReceived);
     }
-    fprintf(fp, "%d\n", donationCount);          /* number of donations */
-    for (i = 0; i < donationCount; i++) {        /* write each donation */
-        fprintf(fp, "%s %d %d %f\n", donations[i].name, donations[i].item,
-                donations[i].quantity, donations[i].amount);
+
+    for (i = 0; i < NUM_ITEMS; i++) {
+        fprintf(fp, "%s %d\n",
+                stock[i].itemName,
+                stock[i].quantity);
     }
-    for (i = 0; i < NUM_ITEMS; i++) {            /* write stock quantities */
-        fprintf(fp, "%d\n", stock[i].quantity);
-    }
-    fclose(fp);                                  /* close the file */
+
+    fclose(fp);
+
+    printf("Data saved successfully.\n");
 }
 
-/* loadData: reads saved records from the file (if it exists) */
 void loadData(struct Family families[], int *familyCount,
-              struct Donor donations[], int *donationCount, struct Stock stock[])
+              struct Stock stock[])
 {
-    FILE *fp;                                    /* file pointer */
-    int i;                                       /* loop counter */
+    FILE *fp;
+    int i;
 
-    fp = fopen(DATA_FILE, "r");                  /* open file for reading */
-    if (fp == NULL) {                            /* no file yet (first run) */
-        printf("No saved data found. Starting fresh.\n");
+    fp = fopen(DATA_FILE, "r");
+
+    if (fp == NULL) {
+        printf("No previous data found. Starting new record.\n");
+        *familyCount = 0;
         return;
     }
-    fscanf(fp, "%d", familyCount);               /* read number of families */
-    for (i = 0; i < *familyCount; i++) {         /* read each family */
-        fscanf(fp, "%d %s %d %s %d %d", &families[i].id, families[i].name,
-               &families[i].size, families[i].area, &families[i].urgency,
+
+    fscanf(fp, "%d", familyCount);
+
+    for (i = 0; i < *familyCount; i++) {
+        fscanf(fp, "%d %s %s %d %d",
+               &families[i].id,
+               families[i].name,
+               families[i].address,
+               &families[i].familySize,
                &families[i].aidReceived);
     }
-    fscanf(fp, "%d", donationCount);             /* read number of donations */
-    for (i = 0; i < *donationCount; i++) {       /* read each donation */
-        fscanf(fp, "%s %d %d %f", donations[i].name, &donations[i].item,
-               &donations[i].quantity, &donations[i].amount);
+
+    for (i = 0; i < NUM_ITEMS; i++) {
+        fscanf(fp, "%s %d",
+               stock[i].itemName,
+               &stock[i].quantity);
     }
-    for (i = 0; i < NUM_ITEMS; i++) {            /* read stock quantities */
-        fscanf(fp, "%d", &stock[i].quantity);
-    }
-    fclose(fp);                                  /* close the file */
-    printf("Saved data loaded.\n");
-}
+
+    fclose(fp);
+
+    printf("Data loaded successfully.\n");
