@@ -86,3 +86,59 @@ void viewFamilies(struct Family families[], int familyCount)
         printFamily(&families[i]);               /* print each one */
     }
 }
+/* updateFamily: changes details of one family */
+void updateFamily(struct Family families[], int familyCount)
+{
+    int id, index, choice;                       /* ID, position, menu choice */
+
+    printf("Enter ID of the family to update: ");
+    id = getNumber(1, 99999);
+    index = findFamilyIndex(families, familyCount, id); /* find the family */
+    if (index == -1) {                           /* not found */
+        printf("No family found with this ID.\n");
+        return;
+    }
+
+    printf("1. Name\n2. Family size\n3. Area\n4. Urgency\n");
+    printf("What do you want to change? ");
+    choice = getNumber(1, 4);
+
+    switch (choice) {                            /* change the chosen detail */
+        case 1:
+            printf("Enter new name: ");
+            scanf("%s", families[index].name);
+            break;
+        case 2:
+            printf("Enter new family size (1 to 30): ");
+            families[index].size = getNumber(1, 30);
+            break;
+        case 3:
+            printf("Enter new area: ");
+            scanf("%s", families[index].area);
+            break;
+        case 4:
+            printf("Enter new urgency (1 to 3): ");
+            families[index].urgency = getNumber(1, 3);
+            break;
+    }
+    printf("Family updated.\n");
+}
+
+/* deleteFamily: removes a family from the array */
+void deleteFamily(struct Family families[], int *familyCount)
+{
+    int id, index, i;                            /* ID, position, loop counter */
+
+    printf("Enter ID of the family to delete: ");
+    id = getNumber(1, 99999);
+    index = findFamilyIndex(families, *familyCount, id);
+    if (index == -1) {                           /* not found */
+        printf("No family found with this ID.\n");
+        return;
+    }
+    for (i = index; i < *familyCount - 1; i++) { /* move later families one step back */
+        families[i] = families[i + 1];
+    }
+    *familyCount = *familyCount - 1;             /* one less family */
+    printf("Family deleted.\n");
+}
