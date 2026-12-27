@@ -1,70 +1,41 @@
 /* mahzaib.c - Written by: MAHZAIB
    Part: Searching, summary report, and saving/loading the file. */
-#include <stdio.h>               /* for printf, scanf, file functions */
-#include <string.h>              /* for strcmp */
-#include "project.h"             /* shared structures and functions */
 
-/* searchFamily: search by ID, name or area */
+#include <stdio.h>
+#include "project.h"
+
 void searchFamily(struct Family families[], int familyCount)
 {
-    int choice, id, i, index;                    /* menu choice, ID, loop counter, position */
-    int found = 0;                               /* how many families matched */
-    char text[50];                               /* name or area typed by the user */
+    int id, index;
 
-    printf("1. Search by ID\n2. Search by name\n3. Search by area\n");
-    printf("Enter your choice: ");
-        choice = getNumber(1, 3);
+    printf("Enter Family ID to search: ");
+    scanf("%d", &id);
 
-    if (choice == 1) {                           /* search by ID */
-        printf("Enter family ID: ");
-        id = getNumber(1, 99999);
-        index = findFamilyIndex(families, familyCount, id);
-        if (index != -1) {                       /* found */
-            printHeader();
-            printFamily(&families[index]);
-            found = 1;
-        }
-    } else {                                     /* search by name or area */
-        printf("Enter text to search (same spelling as saved): ");
-        scanf("%s", text);
-        for (i = 0; i < familyCount; i++) {      /* check every family */
-            if (choice == 2 && strcmp(families[i].name, text) == 0) { /* name matches */
-                if (found == 0) printHeader();
-                printFamily(&families[i]);
-                found++;
-            } else if (choice == 3 && strcmp(families[i].area, text) == 0) { /* area matches */
-                if (found == 0) printHeader();
-                printFamily(&families[i]);
-                found++;
-            }
-        }
+    index = findFamilyIndex(families, familyCount, id);
+
+    if (index == -1) {
+        printf("Family not found.\n");
     }
-
-    if (found == 0) {                            /* nothing matched */
-        printf("No matching family found.\n");
+    else {
+        printHeader();
+        printFamily(families[index]);
     }
 }
-/* showReport: summary of donations, aid given and families waiting */
-void showReport(struct Family families[], int familyCount,
-                struct Donor donations[], int donationCount, struct Stock stock[])
-{
-    int i;                                       /* loop counter */
-    int helped = 0, waiting = 0;                 /* families helped / still waiting */
-    int itemTotal[NUM_ITEMS] = {0, 0, 0};        /* total donated for each item */
-    float moneyTotal = 0;                        /* total money donated */
 
-    for (i = 0; i < donationCount; i++) {        /* add up donations */
-        if (donations[i].item >= 0) {            /* item donation */
-            itemTotal[donations[i].item] = itemTotal[donations[i].item] + donations[i].quantity;
-        } else {                                 /* money donation */
-            moneyTotal = moneyTotal + donations[i].amount;
-        }
-    }
-    for (i = 0; i < familyCount; i++) {          /* count helped and waiting */
+void showReport(struct Family families[], int familyCount,
+                struct Stock stock[])
+{
+    int i;
+    int registered = familyCount;
+    int aidGiven = 0;
+    int aidPending = 0;
+
+    for (i = 0; i < familyCount; i++) {
         if (families[i].aidReceived == 1) {
-            helped++;
-        } else {
-            waiting++;
+            aidGiven++;
+        }
+        else {
+            aidPending++;
         }
     }
 
@@ -75,8 +46,8 @@ void showReport(struct Family families[], int familyCount,
     }
     printf("Total money donated      : Rs %.2f\n", moneyTotal);
     printf("Families registered      : %d\n", familyCount);
-    printf("Families given aid       : %d\n", helped);
-    printf("Families still waiting   : %d\n", waiting);
+    printf("Families given aid       : %d\n", aidGiven);
+    printf("Families still waiting   : %d\n", aidPending);
     printf("Items running low        : %d\n", countLowStock(stock));
 
     showStock(stock);                            /* current stock (disha.c) */
