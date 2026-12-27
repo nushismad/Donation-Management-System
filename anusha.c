@@ -1,6 +1,6 @@
 
 /* Written by: ANOUSHA AAMIR (Group Leader)
-   Part 1: Input-checking functions. */
+   Part 1 and 2: Input checking and main initialization. */
 
 #include <stdio.h>
 #include "project.h"
@@ -36,4 +36,26 @@ float getAmount(float min, float max)
         }
     } while (x < min || x > max);
     return x;
+}
+
+int main()
+{
+    struct Family families[MAX_FAMILIES];
+    int familyCount = 0;
+
+    struct Donor donations[MAX_DONATIONS];
+    int donationCount = 0;
+
+    struct Stock stock[NUM_ITEMS];
+
+    int packContents[3][3] = {
+        {1, 1, 1},
+        {2, 2, 1},
+        {3, 4, 2}
+    };
+
+    int choice;
+
+    initStock(stock);
+    loadData(families, &familyCount, donations, &donationCount, stock);
 }
