@@ -1,6 +1,6 @@
 
 /* Written by: ANOUSHA AAMIR (Group Leader)
-   Part 1 and 2: Input checking and main initialization. */
+   Part 1, 2 and 3: Input checking, main function and menu. */
 
 #include <stdio.h>
 #include "project.h"
@@ -58,4 +58,42 @@ int main()
 
     initStock(stock);
     loadData(families, &familyCount, donations, &donationCount, stock);
+
+    do {
+        printf("\n===== RELIEF AID & DONATION DISTRIBUTION =====\n");
+        printf(" 1. Record a donation\n");
+        printf(" 2. View all donations\n");
+        printf(" 3. Register a family\n");
+        printf(" 4. View all families\n");
+        printf(" 5. Update a family\n");
+        printf(" 6. Delete a family\n");
+        printf(" 7. Search for a family\n");
+        printf(" 8. Show stock\n");
+        printf(" 9. Distribute aid to a family\n");
+        printf("10. Summary report\n");
+        printf(" 0. Save and exit\n");
+
+        printf("Enter your choice: ");
+        choice = getNumber(0, 10);
+
+        switch (choice) {
+            case 1: addDonation(donations, &donationCount, stock); break;
+            case 2: viewDonations(donations, donationCount, stock); break;
+            case 3: registerFamily(families, &familyCount); break;
+            case 4: viewFamilies(families, familyCount); break;
+            case 5: updateFamily(families, familyCount); break;
+            case 6: deleteFamily(families, &familyCount); break;
+            case 7: searchFamily(families, familyCount); break;
+            case 8: showStock(stock); break;
+            case 9: distributeAid(families, familyCount, stock, packContents); break;
+            case 10: showReport(families, familyCount, donations, donationCount, stock); break;
+        }
+
+    } while (choice != 0);
+
+    saveData(families, familyCount, donations, donationCount, stock);
+
+    printf("Data saved. Goodbye!\n");
+
+    return 0;
 }
